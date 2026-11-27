@@ -118,7 +118,10 @@ class _EntryActionsSheet extends StatelessWidget {
         _Action(
           icon: e.ignored ? PhosphorIconsRegular.eye : PhosphorIconsRegular.eyeSlash,
           label: e.ignored ? 'Bring back' : 'Skip this video',
-          onTap: () => run(() async => s.library.setIgnored(pl.id, {e.id}, !e.ignored)),
+          onTap: () => run(() async {
+            final undo = s.library.setIgnoredUndoable(pl.id, {e.id}, !e.ignored);
+            if (host.mounted) showMessage(host, e.ignored ? 'Brought back' : 'Skipped', onUndo: undo);
+          }),
         ),
       if (saved)
         _Action(

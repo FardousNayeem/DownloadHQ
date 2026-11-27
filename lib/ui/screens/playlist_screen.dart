@@ -173,8 +173,14 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                     count: _selected.length,
                     onClear: () => setState(_selected.clear),
                     onSkip: () {
-                      s.library.setIgnored(p.id, {..._selected}, true);
+                      final ids = {..._selected};
+                      final undo = s.library.setIgnoredUndoable(p.id, ids, true);
                       setState(_selected.clear);
+                      showMessage(
+                        context,
+                        ids.length == 1 ? 'Skipped 1 video' : 'Skipped ${ids.length} videos',
+                        onUndo: undo,
+                      );
                     },
                     onDownload: () {
                       s.queue.enqueue(p.id, [..._selected]);

@@ -185,6 +185,28 @@ class LibraryService extends ChangeNotifier {
     );
   }
 
+  /// Skips or brings back [entryIds] and returns a callback that puts them
+  /// back exactly as they were, "new" flags included (for an Undo button).
+  VoidCallback setIgnoredUndoable(String playlistId, Set<String> entryIds, bool ignored) {
+    final before = {
+      for (final e in byId(playlistId)?.entries ?? const <Entry>[])
+        if (entryIds.contains(e.id)) e.id: (e.ignored, e.isNew),
+    };
+    setIgnored(playlistId, entryIds, ignored);
+    return () {
+      final p = byId(playlistId);
+      if (p == null) return;
+      _put(
+        p.copyWith(
+          entries: [
+            for (final e in p.entries)
+              if (before[e.id] case (final ign, final fresh)) e.copyWith(ignored: ign, isNew: fresh) else e,
+          ],
+        ),
+      );
+    };
+  }
+
   void markDownloaded(String playlistId, String entryId, DownloadedFile f) => _updateEntry(
     playlistId,
     entryId,

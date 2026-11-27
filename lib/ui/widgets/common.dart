@@ -189,10 +189,16 @@ class ProgressRing extends StatelessWidget {
   }
 }
 
-void showMessage(BuildContext context, String text) {
+/// Shows [text] in a snackbar. Pass [onUndo] to add an Undo button.
+void showMessage(BuildContext context, String text, {VoidCallback? onUndo}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
+    ..showSnackBar(
+      SnackBar(
+        content: Text(text),
+        action: onUndo == null ? null : SnackBarAction(label: 'Undo', onPressed: onUndo),
+      ),
+    );
 }
 
 /// Search box for lists. Ctrl+F focuses it on desktop (see [searchShortcuts]), Esc clears it.

@@ -43,4 +43,20 @@ void main() {
     await lib.syncAll(); // would throw via _NoEngine if it tried
     expect(lib.byId(Playlist.webId)!.lastSyncError, isNull);
   });
+
+  test('undoing a skip puts the entries back as they were', () async {
+    final lib = LibraryService(_MemRepo(), _NoEngine());
+    await lib.load();
+    lib.addFromWeb([a, b], const DownloadPrefs());
+    final before = lib.byId(Playlist.webId)!.entry(b.id)!;
+
+    final undo = lib.setIgnoredUndoable(Playlist.webId, {b.id}, true);
+    expect(lib.byId(Playlist.webId)!.entry(b.id)!.ignored, isTrue);
+    expect(lib.byId(Playlist.webId)!.entry(a.id)!.ignored, isFalse);
+
+    undo();
+    final after = lib.byId(Playlist.webId)!.entry(b.id)!;
+    expect(after.ignored, before.ignored);
+    expect(after.isNew, before.isNew);
+  });
 }
