@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../app/bootstrap.dart';
 import '../../app/theme.dart';
 import '../../domain/models.dart';
+import '../../domain/playlist_sort.dart';
 import '../format.dart';
 import '../widgets/common.dart';
 import '../widgets/entry_actions.dart';
@@ -20,6 +22,7 @@ class LibraryScreen extends StatefulWidget {
 
 class _LibraryScreenState extends State<LibraryScreen> {
   String _query = '';
+  PlaylistSort _sort = PlaylistSort.added;
   final _searchFocus = FocusNode();
 
   VoidCallback get onOpenSettings => widget.onOpenSettings;
@@ -36,18 +39,35 @@ class _LibraryScreenState extends State<LibraryScreen> {
     return ListenableBuilder(
       listenable: Listenable.merge([s.library, s.tools]),
       builder: (context, _) {
-        final lists = s.library.playlists;
+        final lists = sortPlaylists(s.library.playlists, _sort);
         final toolsMissing = s.tools.status != null && !s.tools.ready;
         final searching = _query.trim().isNotEmpty;
         return CallbackShortcuts(
-          bindings: searchShortcuts(_searchFocus),
+          bindings: {
+            ...searchShortcuts(_searchFocus),
+            const SingleActivator(LogicalKeyboardKey.keyN, control: true): () => showAddPlaylistSheet(context),
+            const SingleActivator(LogicalKeyboardKey.f5): () {
+              if (!s.library.anySyncing) s.library.syncAll();
+            },
+          },
           child: Scaffold(
             appBar: AppBar(
               title: const Text('Library'),
               actions: [
+                if (lists.length > 1)
+                  PopupMenuButton<PlaylistSort>(
+                    tooltip: 'Sort by ${_sort.label.toLowerCase()}',
+                    icon: const Icon(PhosphorIconsRegular.sortAscending),
+                    initialValue: _sort,
+                    onSelected: (v) => setState(() => _sort = v),
+                    itemBuilder: (_) => [
+                      for (final v in PlaylistSort.values)
+                        CheckedPopupMenuItem(value: v, checked: v == _sort, child: Text(v.label)),
+                    ],
+                  ),
                 if (lists.isNotEmpty)
                   IconButton(
-                    tooltip: 'Check all for new videos',
+                    tooltip: 'Check all for new videos (F5)',
                     onPressed: s.library.anySyncing ? null : s.library.syncAll,
                     icon: s.library.anySyncing
                         ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -59,6 +79,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             floatingActionButton: lists.isEmpty
                 ? null
                 : FloatingActionButton.extended(
+                    tooltip: 'Add playlist (Ctrl+N)',
                     onPressed: () => showAddPlaylistSheet(context),
                     shape: const StadiumBorder(),
                     icon: const Icon(PhosphorIconsBold.plus),
@@ -302,6 +323,35 @@ class _AddPlaylistSheetState extends State<_AddPlaylistSheet> {
   bool _busy = false;
   String? _error;
 
+  @override
+  void initState() {
+    super.initState();
+    // A playlist link already on the clipboard fills the box.
+    _clipboardLink().then((link) {
+      if (mounted && link != null && _ctrl.text.isEmpty) _ctrl.text = link;
+    });
+  }
+
+  static Future<String?> _clipboardLink() async {
+    try {
+      final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text?.trim();
+      return text != null && parsePlaylistId(text) != null ? text : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _paste() async {
+    final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text?.trim();
+    if (!mounted) return;
+    if (text == null || text.isEmpty) {
+      setState(() => _error = 'The clipboard is empty');
+      return;
+    }
+    _ctrl.text = text;
+    setState(() => _error = null);
+  }
+
   Future<void> _submit() async {
     final s = AppScope.of(context);
     setState(() {
@@ -348,6 +398,11 @@ class _AddPlaylistSheetState extends State<_AddPlaylistSheet> {
             onSubmitted: (_) => _submit(),
             decoration: InputDecoration(
               hintText: 'https://www.youtube.com/playlist?list=...',
+              suffixIcon: IconButton(
+                tooltip: 'Paste link',
+                onPressed: _busy ? null : _paste,
+                icon: const Icon(PhosphorIconsRegular.clipboardText, size: 18),
+              ),
               errorText: _error,
               errorMaxLines: 3,
             ),
