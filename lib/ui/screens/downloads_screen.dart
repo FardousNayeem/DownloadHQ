@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../services/download_queue.dart';
 import '../format.dart';
 import '../widgets/common.dart';
+import '../widgets/entry_actions.dart';
 
 class DownloadsScreen extends StatelessWidget {
   const DownloadsScreen({super.key});
@@ -37,8 +38,7 @@ class DownloadsScreen extends StatelessWidget {
                   icon: const Icon(PhosphorIconsBold.dotsThree),
                   onSelected: (action) => action(),
                   itemBuilder: (_) => [
-                    if (failed > 0)
-                      PopupMenuItem(value: q.clearFailed, child: Text('Clear $failed failed')),
+                    if (failed > 0) PopupMenuItem(value: q.clearFailed, child: Text('Clear $failed failed')),
                     PopupMenuItem(value: () => _confirmCancelAll(context, q), child: const Text('Cancel all')),
                   ],
                 ),
@@ -130,47 +130,54 @@ class _JobRow extends StatelessWidget {
         if (pr?.eta != null) '${formatDuration(pr!.eta)} left',
       ].join('   '),
     };
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Tokens.gutter, vertical: 8),
-      child: Row(
-        children: [
-          EntryThumb(entry: entry, width: 80),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(job.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.bodyLarge),
-                const SizedBox(height: 6),
-                if (job.state == JobState.running && job.note == null)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
-                    child: LinearProgressIndicator(value: pr?.fraction, minHeight: 3),
+    // Long-press or right-click opens the same menu as in the playlist
+    // (copy link, skip and so on).
+    void actions() => showEntryActions(context, playlistId: job.playlistId, entryId: job.entryId);
+    return InkWell(
+      onLongPress: entry == null ? null : actions,
+      onSecondaryTap: entry == null ? null : actions,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Tokens.gutter, vertical: 8),
+        child: Row(
+          children: [
+            EntryThumb(entry: entry, width: 80),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(job.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.bodyLarge),
+                  const SizedBox(height: 6),
+                  if (job.state == JobState.running && job.note == null)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(2),
+                      child: LinearProgressIndicator(value: pr?.fraction, minHeight: 3),
+                    ),
+                  const SizedBox(height: 6),
+                  Text(
+                    status.isEmpty ? 'Starting' : status,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.textTheme.bodySmall?.copyWith(
+                      color: job.state == JobState.failed ? t.colorScheme.error : null,
+                    ),
                   ),
-                const SizedBox(height: 6),
-                Text(
-                  status.isEmpty ? 'Starting' : status,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.textTheme.bodySmall?.copyWith(
-                    color: job.state == JobState.failed ? t.colorScheme.error : null,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          if (job.state == JobState.failed)
+            if (job.state == JobState.failed)
+              IconButton(
+                tooltip: 'Retry',
+                onPressed: () => s.queue.retry(job),
+                icon: const Icon(PhosphorIconsRegular.arrowCounterClockwise),
+              ),
             IconButton(
-              tooltip: 'Retry',
-              onPressed: () => s.queue.retry(job),
-              icon: const Icon(PhosphorIconsRegular.arrowCounterClockwise),
+              tooltip: job.state == JobState.failed ? 'Dismiss' : 'Cancel',
+              onPressed: () => s.queue.cancel(job),
+              icon: const Icon(PhosphorIconsRegular.x),
             ),
-          IconButton(
-            tooltip: job.state == JobState.failed ? 'Dismiss' : 'Cancel',
-            onPressed: () => s.queue.cancel(job),
-            icon: const Icon(PhosphorIconsRegular.x),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
