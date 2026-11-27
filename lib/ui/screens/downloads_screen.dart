@@ -17,16 +17,35 @@ class DownloadsScreen extends StatelessWidget {
       listenable: Listenable.merge([s.queue, s.library]),
       builder: (context, _) {
         final jobs = s.queue.jobs;
+        final q = s.queue;
         final failed = jobs.where((j) => j.state == JobState.failed).length;
+        final pending = jobs.length - failed;
         return Scaffold(
           appBar: AppBar(
             title: const Text('Downloads'),
             actions: [
-              if (failed > 0) TextButton(onPressed: s.queue.retryAllFailed, child: Text('Retry $failed failed')),
+              if (failed > 0) TextButton(onPressed: q.retryAllFailed, child: Text('Retry $failed failed')),
+              if (pending > 0 || q.paused)
+                IconButton(
+                  tooltip: q.paused ? 'Resume all' : 'Pause all',
+                  onPressed: q.paused ? q.resumeAll : q.pauseAll,
+                  icon: Icon(q.paused ? PhosphorIconsFill.play : PhosphorIconsFill.pause),
+                ),
+              if (jobs.isNotEmpty)
+                PopupMenuButton<VoidCallback>(
+                  tooltip: 'More',
+                  icon: const Icon(PhosphorIconsBold.dotsThree),
+                  onSelected: (action) => action(),
+                  itemBuilder: (_) => [
+                    if (failed > 0)
+                      PopupMenuItem(value: q.clearFailed, child: Text('Clear $failed failed')),
+                    PopupMenuItem(value: () => _confirmCancelAll(context, q), child: const Text('Cancel all')),
+                  ],
+                ),
               const SizedBox(width: 8),
             ],
           ),
-          body: jobs.isEmpty
+          body: jobs.isEmpty && !q.paused
               ? const EmptyState(
                   icon: PhosphorIconsRegular.downloadSimple,
                   title: 'Nothing downloading',
@@ -34,11 +53,58 @@ class DownloadsScreen extends StatelessWidget {
                 )
               : ListView.builder(
                   padding: const EdgeInsets.only(bottom: 96),
-                  itemCount: jobs.length,
-                  itemBuilder: (context, i) => _JobRow(job: jobs[i]),
+                  itemCount: jobs.length + (q.paused ? 1 : 0),
+                  itemBuilder: (context, i) {
+                    if (q.paused) {
+                      if (i == 0) return _PausedBanner(onResume: q.resumeAll);
+                      i--;
+                    }
+                    return _JobRow(job: jobs[i]);
+                  },
                 ),
         );
       },
+    );
+  }
+}
+
+Future<void> _confirmCancelAll(BuildContext context, DownloadQueue q) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: const Text('Cancel all downloads?'),
+      content: const Text('Every waiting, running and failed download leaves the list. Saved files stay.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Keep')),
+        FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Cancel all')),
+      ],
+    ),
+  );
+  if (ok ?? false) q.cancelAll();
+}
+
+class _PausedBanner extends StatelessWidget {
+  const _PausedBanner({required this.onResume});
+  final VoidCallback onResume;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(Tokens.gutter, 0, Tokens.gutter, 8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(Tokens.radiusSurface),
+      ),
+      child: Row(
+        children: [
+          Icon(PhosphorIconsRegular.pause, color: cs.primary),
+          const SizedBox(width: 12),
+          const Expanded(child: Text('Downloads are paused. Stopped ones pick up where they left off.')),
+          TextButton(onPressed: onResume, child: const Text('Resume')),
+        ],
+      ),
     );
   }
 }
@@ -54,6 +120,7 @@ class _JobRow extends StatelessWidget {
     final entry = s.library.byId(job.playlistId)?.entry(job.entryId);
     final pr = job.progress;
     final status = switch (job.state) {
+      JobState.queued when s.queue.paused => 'Paused',
       JobState.queued => 'Waiting',
       JobState.failed => job.error ?? 'Failed',
       JobState.running when job.note != null => job.note!,

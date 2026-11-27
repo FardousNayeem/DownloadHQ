@@ -26,6 +26,10 @@ class DownloadJob {
   /// What the job is doing besides downloading ("Retrying, 2 of 4").
   String? note;
   DownloadTask? _task;
+
+  /// Counts starts, so a run that was paused and restarted can tell it is
+  /// no longer the current one.
+  int _runId = 0;
 }
 
 /// Runs downloads with a concurrency cap. Finished jobs leave the queue; their
@@ -121,10 +125,53 @@ class DownloadQueue extends ChangeNotifier {
       j
         ..state = JobState.queued
         ..error = null
+        ..note = null
         ..progress = null;
     }
     notifyListeners();
     _pump();
+  }
+
+  bool _paused = false;
+
+  /// While paused nothing new starts. Jobs that were running go back to
+  /// waiting and start over on resume (yt-dlp picks up its partial file).
+  bool get paused => _paused;
+
+  void pauseAll() {
+    if (_paused) return;
+    _paused = true;
+    for (final j in _jobs.where((j) => j.state == JobState.running)) {
+      j
+        ..state = JobState.queued
+        ..note = null
+        ..progress = null;
+      j._task?.cancel();
+    }
+    notifyListeners();
+  }
+
+  void resumeAll() {
+    if (!_paused) return;
+    _paused = false;
+    notifyListeners();
+    _pump();
+  }
+
+  /// Drops every failed job from the list. Their entries keep the error.
+  void clearFailed() {
+    _jobs.removeWhere((j) => j.state == JobState.failed);
+    notifyListeners();
+  }
+
+  /// Stops and removes every job, failed ones included.
+  void cancelAll() {
+    final all = [..._jobs];
+    _jobs.clear();
+    for (final j in all) {
+      j._task?.cancel();
+    }
+    notifyListeners();
   }
 
   void cancel(DownloadJob j) {
@@ -141,6 +188,7 @@ class DownloadQueue extends ChangeNotifier {
   }
 
   void _pump() {
+    if (_paused) return;
     final limit = _settings.value.parallelDownloads.clamp(1, 4);
     var running = _jobs.where((j) => j.state == JobState.running).length;
     for (final j in [..._jobs]) {
@@ -163,6 +211,8 @@ class DownloadQueue extends ChangeNotifier {
       return;
     }
     j.state = JobState.running;
+    final run = ++j._runId;
+    bool stale() => !_jobs.contains(j) || j.state != JobState.running || j._runId != run;
     final settings = _settings.value;
     final root = settings.downloadDir;
     var spec = DownloadSpec(
@@ -181,6 +231,7 @@ class DownloadQueue extends ChangeNotifier {
     String? cookieFile;
     try {
       while (true) {
+        if (stale()) return;
         try {
           var file = await _attempt(j, spec);
           if (spec.subtitles && _subtitles != null) file = await _finishSubtitles(j, file, settings.subtitleMode);
@@ -188,9 +239,9 @@ class DownloadQueue extends ChangeNotifier {
           _jobs.remove(j);
           return;
         } on DownloadCancelled {
-          return; // Already removed by cancel().
+          return; // Removed by cancel(), or sent back to waiting by pauseAll().
         } catch (e) {
-          if (!_jobs.contains(j)) return;
+          if (stale()) return;
           final msg = e.toString();
           if (spec.subtitles && isSubtitleError(msg)) {
             // YouTube rate-limits caption requests; the video matters more.
@@ -220,7 +271,7 @@ class DownloadQueue extends ChangeNotifier {
               ..progress = null;
             notifyListeners();
             await Future<void>.delayed(_retryDelay(attempt));
-            if (!_jobs.contains(j) || j.state != JobState.running) return;
+            if (stale()) return;
             attempt++;
             if (isRoutingError(msg)) spec = spec.copyWith(forceIpv4: true);
             continue;
@@ -238,7 +289,6 @@ class DownloadQueue extends ChangeNotifier {
       }
     } finally {
       await _cookies?.release(cookieFile);
-      j._task = null;
       notifyListeners();
       _pump();
     }
@@ -280,7 +330,7 @@ class DownloadQueue extends ChangeNotifier {
       return await task.result;
     } finally {
       await sub.cancel();
-      j._task = null;
+      if (j._task == task) j._task = null;
     }
   }
 
