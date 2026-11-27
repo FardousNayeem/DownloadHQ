@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Android adaptive icon foreground. Same mark as icon.svg, scaled into the 66dp safe zone. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1C1F2B"/>
+      <stop offset="1" stop-color="#0B0C12"/>
+    </linearGradient>
+    <linearGradient id="accent" gradientUnits="userSpaceOnUse" x1="400" y1="160" x2="620" y2="850">
+      <stop offset="0" stop-color="#FFB547"/>
+      <stop offset="0.55" stop-color="#FF6A3D"/>
+      <stop offset="1" stop-color="#FF2E63"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.62" r="0.5">
+      <stop offset="0" stop-color="#FF6A3D" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#FF6A3D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(512 512) scale(0.62) translate(-512 -507)">
+  <g id="mark" fill="url(#accent)" stroke="url(#accent)" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="296" y1="390" x2="296" y2="456" stroke-width="68"/>
+    <line x1="404" y1="290" x2="404" y2="456" stroke-width="68"/>
+    <line x1="512" y1="196" x2="512" y2="456" stroke-width="68"/>
+    <line x1="620" y1="290" x2="620" y2="456" stroke-width="68"/>
+    <line x1="728" y1="390" x2="728" y2="456" stroke-width="68"/>
+    <path d="M262 556 H762 L512 816 Z" stroke-width="72"/>
+  </g>
+  </g>
+</svg>
