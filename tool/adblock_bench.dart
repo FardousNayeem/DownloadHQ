@@ -1,7 +1,9 @@
 // Manual check of the ad block engine against real filter lists.
 // dart run tool/adblock_bench.dart <list.txt>...
 import 'dart:io';
-import 'package:downloadhq/domain/adblock.dart';
+// The engine alone, so this runs under plain `dart run` without Flutter.
+// ignore: implementation_imports
+import 'package:adblock_plugin_flutter/src/engine.dart';
 
 void main(List<String> files) {
   final sw = Stopwatch()..start();

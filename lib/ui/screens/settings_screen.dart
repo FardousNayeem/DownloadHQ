@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:adblock_plugin_flutter/adblock_plugin_flutter.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
@@ -12,7 +13,6 @@ import '../../data/repositories.dart';
 import '../../domain/models.dart';
 import '../../domain/subtitles.dart';
 import '../../engine/engine.dart';
-import '../../services/adblock_service.dart';
 import '../format.dart';
 import '../widgets/common.dart';
 
@@ -315,7 +315,7 @@ class _AdblockSettings extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(Tokens.gutter, 8, Tokens.gutter, 4),
           child: Text('Filter lists', style: t.textTheme.labelLarge),
         ),
-        for (final l in filterLists)
+        for (final l in a.lists)
           CheckboxListTile(
             dense: true,
             controlAffinity: ListTileControlAffinity.leading,

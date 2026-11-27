@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:adblock_plugin_flutter/adblock_plugin_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,8 +10,6 @@ import 'package:webview_all/webview_all.dart';
 
 import '../../app/bootstrap.dart';
 import '../../app/theme.dart';
-import '../../domain/adblock.dart';
-import '../../services/adblock_service.dart';
 import '../../services/grab_service.dart';
 import '../widgets/common.dart';
 import '../widgets/grab_sheet.dart';
@@ -75,7 +74,7 @@ class _BrowseScreenState extends State<BrowseScreen> {
     }
     try {
       await _web.addJavaScriptChannel(
-        adblockChannel,
+        s.adblock.channelName,
         onMessageReceived: (m) => s.adblock.reportPageCount(int.tryParse(m.message) ?? 0),
       );
     } catch (_) {

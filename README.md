@@ -90,6 +90,8 @@ download. Seal took the same approach
 
 ## Ad blocking
 
+The blocker comes from the [adblock_plugin_flutter](https://github.com/FardousNayeem/adblock_plugin_flutter) package.
+
 uBlock Origin itself can't run here: Android WebView, WebKitGTK and WebView2
 (as the plugin exposes it) load no browser extensions and give the app no hook
 for a page's sub-requests. DownloadHQ reads uBlock's filter lists and enforces
@@ -118,7 +120,7 @@ page), path-level network rules, `$domain=`-limited rules, and
 ## Tests
 
 ```
-flutter test                                   # pure logic; the ad block page script runs in node if installed
+flutter test                                   # pure logic (ad block tests live in adblock_plugin_flutter)
 dart run tool/smoke.dart /tmp/dhq <playlist>   # desktop engine against live YouTube
 dart run tool/adblock_bench.dart lists/*.txt   # ad block engine on real filter lists
 ```

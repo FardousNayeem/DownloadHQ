@@ -41,6 +41,9 @@ dependencies:
   phosphoricons_flutter: ^1.0.0
   webview_all: ^1.4.1
   url_launcher: ^6.3.2
+  adblock_plugin_flutter:
+    git:
+      url: https://github.com/FardousNayeem/adblock_plugin_flutter.git
 
 dev_dependencies:
   flutter_test:

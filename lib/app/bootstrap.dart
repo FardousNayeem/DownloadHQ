@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:adblock_plugin_flutter/adblock_plugin_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -11,7 +12,6 @@ import '../engine/desktop_tools.dart';
 import '../engine/engine.dart';
 import '../engine/ffmpeg.dart';
 import '../engine/process_engine.dart';
-import '../services/adblock_service.dart';
 import '../services/auto_sync.dart';
 import '../services/cookie_service.dart';
 import '../services/creator_profile.dart';
@@ -87,7 +87,11 @@ class Services {
       playback,
     );
     final queue = DownloadQueue(engine, library, settings, cookies: cookies, subtitles: subtitles);
-    final adblock = AdblockService(support.path);
+    final adblock = AdblockService(
+      support.path,
+      store: JsonFileAdblockStore(p.join(support.path, 'adblock.json')),
+      channelName: 'DownloadHQAdblock',
+    );
     await adblock.load();
     return Services._(
       settings: settings,

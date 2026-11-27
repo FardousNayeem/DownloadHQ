@@ -1,10 +1,10 @@
 import 'dart:io';
 
+import 'package:adblock_plugin_flutter/adblock_plugin_flutter.dart' show siteOf;
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:webview_all/webview_all.dart';
 
-import '../domain/adblock.dart' show siteOf;
 import '../domain/models.dart';
 import '../engine/engine.dart';
 import '../engine/ytdlp_cli.dart' show isAuthError, isTransientError;
