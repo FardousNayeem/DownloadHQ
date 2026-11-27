@@ -1,4 +1,4 @@
-# DownloadHQ
+# <img src="assets/icon/icon.png" alt="" width="96" align="center"> DownloadHQ
 
 A downloader with built in browser without ads that saves media from the pages you open, and keeps YouTube playlists on your device for offline playback. It tracks each
 playlist, flags videos added since the last check, and downloads the ones you
@@ -6,6 +6,23 @@ pick as audio (m4a) or video (mp4, capped resolution). Runs on Android, Linux
 and Windows. No backend: all state is a few JSON files on the device.
 
 Built on [yt-dlp](https://github.com/yt-dlp/yt-dlp).
+
+## Screenshots
+
+<img src="docs/screenshots/browse-playlist.webp" alt="Browsing a playlist" width="100%">
+
+*Browsing a playlist*
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/save-sheet.webp" alt="Save sheet" width="100%"><br>Save sheet</td>
+    <td width="50%"><img src="docs/screenshots/downloads.webp" alt="Downloads" width="100%"><br>Downloads</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/library.webp" alt="Library" width="100%"><br>Library</td>
+    <td width="50%"></td>
+  </tr>
+</table>
 
 ## Features
 
