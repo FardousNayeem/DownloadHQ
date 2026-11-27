@@ -553,23 +553,10 @@ class _FeedbackCardState extends State<_FeedbackCard> {
 
     final ready = _message.text.trim().isNotEmpty;
 
-    return Container(
+    // A plain section on the page, not a bordered card: the message field
+    // is the only box here.
+    return SizedBox(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(
-        20,
-        22,
-        20,
-        20,
-      ),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainer,
-        borderRadius: BorderRadius.circular(
-          Tokens.radiusSurface,
-        ),
-        border: Border.all(
-          color: cs.outline,
-        ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -600,8 +587,8 @@ class _FeedbackCardState extends State<_FeedbackCard> {
           const SizedBox(height: 20),
 
           Text(
-            'About',
-            style: t.textTheme.labelLarge,
+            'ABOUT',
+            style: t.textTheme.labelSmall,
           ),
 
           const SizedBox(height: 8),
@@ -636,8 +623,8 @@ class _FeedbackCardState extends State<_FeedbackCard> {
           const SizedBox(height: 18),
 
           Text(
-            'Message',
-            style: t.textTheme.labelLarge,
+            'MESSAGE',
+            style: t.textTheme.labelSmall,
           ),
 
           const SizedBox(height: 8),

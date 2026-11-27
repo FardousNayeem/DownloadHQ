@@ -312,8 +312,8 @@ class _AdblockSettings extends StatelessWidget {
           onChanged: a.setEnabled,
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(Tokens.gutter, 8, Tokens.gutter, 4),
-          child: Text('Filter lists', style: t.textTheme.labelLarge),
+          padding: const EdgeInsets.fromLTRB(Tokens.gutter, Tokens.s16, Tokens.gutter, Tokens.s4),
+          child: Text('Filter lists', style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
         ),
         for (final l in a.lists)
           CheckboxListTile(
@@ -356,8 +356,8 @@ class _AdblockSettings extends StatelessWidget {
         ),
         if (paused.isNotEmpty) ...[
           Padding(
-            padding: const EdgeInsets.fromLTRB(Tokens.gutter, 16, Tokens.gutter, 4),
-            child: Text('Paused on', style: t.textTheme.labelLarge),
+            padding: const EdgeInsets.fromLTRB(Tokens.gutter, Tokens.s16, Tokens.gutter, Tokens.s4),
+            child: Text('Paused on', style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
           ),
           for (final h in paused)
             ListTile(
@@ -381,8 +381,8 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(Tokens.gutter, 28, Tokens.gutter, 8),
-    child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+    padding: const EdgeInsets.fromLTRB(Tokens.gutter, Tokens.s32, Tokens.gutter, Tokens.s8),
+    child: Text(title.toUpperCase(), style: Theme.of(context).textTheme.labelSmall),
   );
 }
 
@@ -437,25 +437,36 @@ class _Stepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Tokens.gutter, 8, Tokens.gutter, 8),
+      padding: const EdgeInsets.fromLTRB(Tokens.gutter, Tokens.s12, Tokens.gutter, Tokens.s12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [Icon(icon), const SizedBox(width: 16), Text(title)]),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          Row(
             children: [
-              for (final o in options)
-                ChoiceChip(
-                  label: Text(label(o)),
-                  selected: o == value,
-                  showCheckmark: false,
-                  onSelected: (_) => onChanged(o),
-                ),
+              Icon(icon, size: 24, color: t.colorScheme.onSurfaceVariant),
+              const SizedBox(width: Tokens.s16),
+              Expanded(child: Text(title, style: t.listTileTheme.titleTextStyle)),
             ],
+          ),
+          const SizedBox(height: Tokens.s12),
+          // Chips line up with the title, not the icon.
+          Padding(
+            padding: const EdgeInsets.only(left: 24 + Tokens.s16),
+            child: Wrap(
+              spacing: Tokens.s8,
+              runSpacing: Tokens.s8,
+              children: [
+                for (final o in options)
+                  ChoiceChip(
+                    label: Text(label(o)),
+                    selected: o == value,
+                    showCheckmark: false,
+                    onSelected: (_) => onChanged(o),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
