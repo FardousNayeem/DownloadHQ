@@ -62,21 +62,33 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
+    final cs = t.colorScheme;
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 380),
+        constraints: const BoxConstraints(maxWidth: 360),
         child: Padding(
-          padding: const EdgeInsets.all(Tokens.gutter * 2),
+          padding: const EdgeInsets.all(Tokens.s32),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, size: 36, color: t.colorScheme.primary),
-              const SizedBox(height: 16),
-              Text(title, style: t.textTheme.titleLarge),
-              const SizedBox(height: 8),
-              Text(body, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-              if (action != null) ...[const SizedBox(height: 20), action!],
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: cs.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(Tokens.radiusSurface),
+                ),
+                child: Icon(icon, size: 26, color: cs.primary),
+              ),
+              const SizedBox(height: Tokens.s20),
+              Text(title, textAlign: TextAlign.center, style: t.textTheme.titleLarge),
+              const SizedBox(height: Tokens.s8),
+              Text(
+                body,
+                textAlign: TextAlign.center,
+                style: t.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              ),
+              if (action != null) ...[const SizedBox(height: Tokens.s24), action!],
             ],
           ),
         ),
@@ -95,11 +107,16 @@ class CountBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: ShapeDecoration(color: cs.primary, shape: const StadiumBorder()),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: ShapeDecoration(color: cs.primary.withValues(alpha: 0.14), shape: const StadiumBorder()),
       child: Text(
         label == null ? '$count' : '$count $label',
-        style: TextStyle(color: cs.onPrimary, fontSize: 12, fontWeight: FontWeight.w600),
+        style: TextStyle(
+          color: cs.primary,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
     );
   }
@@ -113,11 +130,14 @@ class NewTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-      decoration: ShapeDecoration(color: cs.primary, shape: const StadiumBorder()),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: cs.primary.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(Tokens.radiusMark),
+      ),
       child: Text(
         'NEW',
-        style: TextStyle(color: cs.onPrimary, fontSize: 10, fontWeight: FontWeight.w700),
+        style: TextStyle(color: cs.primary, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.6),
       ),
     );
   }
@@ -229,7 +249,7 @@ class _SearchFieldState extends State<SearchField> {
                   onPressed: _clear,
                   icon: Icon(PhosphorIconsBold.x, size: 14, color: cs.onSurfaceVariant),
                 ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 10),
+          contentPadding: const EdgeInsets.symmetric(vertical: 11),
         ),
       ),
     );
