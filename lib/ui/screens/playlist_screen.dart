@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../app/bootstrap.dart';
@@ -67,7 +68,13 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
         final selectable = visible.where((e) => e.isPending && s.queue.jobFor(p.id, e.id) == null).toList();
 
         return CallbackShortcuts(
-          bindings: searchShortcuts(_searchFocus),
+          bindings: {
+            ...searchShortcuts(_searchFocus),
+            if (!p.isWeb)
+              const SingleActivator(LogicalKeyboardKey.f5): () {
+                if (!s.library.isSyncing(p.id)) s.library.sync(p.id);
+              },
+          },
           child: Scaffold(
             body: CustomScrollView(
               slivers: [
@@ -83,7 +90,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                       ),
                     if (!p.isWeb)
                       IconButton(
-                        tooltip: 'Check for new videos',
+                        tooltip: 'Check for new videos (F5)',
                         onPressed: s.library.isSyncing(p.id) ? null : () => s.library.sync(p.id),
                         icon: s.library.isSyncing(p.id)
                             ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
